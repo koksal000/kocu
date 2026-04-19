@@ -67,7 +67,7 @@ export function SavedAppsPage() {
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <div>
-                    <CardTitle className="font-headline">{project.name}</CardTitle>
+                    <CardTitle className="font-headline break-words">{project.name}</CardTitle>
                     <CardDescription>
                       Güncellenme: {new Date(project.updatedAt).toLocaleDateString()}
                     </CardDescription>
