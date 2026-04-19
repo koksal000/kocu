@@ -4,6 +4,8 @@ import { generateHtmlApplication } from '@/ai/flows/generate-html-application';
 import { refineCodeGenerationPrompt } from '@/ai/flows/refine-code-generation-prompt-flow';
 import { editGeneratedCode } from '@/ai/flows/edit-generated-code';
 import { enhanceGeneratedCode } from '@/ai/flows/enhance-generated-code';
+import { conversationalCodeChat } from '@/ai/flows/conversational-code-chat-flow';
+import type { ChatMessage } from '@/ai/flows/conversational-code-chat-flow';
 
 async function validateApiKey() {
   if (!process.env.GEMINI_API_KEY) {
@@ -54,4 +56,23 @@ export async function enhanceCodeAction(existingCode: string): Promise<{ success
         console.error("enhanceCodeAction failed:", e);
         return { success: false, error: e.message || 'Failed to enhance code.' };
     }
+}
+
+export async function conversationalCodeChatAction(
+  currentCode: string,
+  chatHistory: ChatMessage[],
+  userMessage: string
+): Promise<{ success: boolean; data?: string; error?: string }> {
+  try {
+    await validateApiKey();
+    const result = await conversationalCodeChat({
+      currentCode,
+      chatHistory,
+      userMessage,
+    });
+    return { success: true, data: result.aiResponse };
+  } catch (e: any) {
+    console.error("conversationalCodeChatAction failed:", e);
+    return { success: false, error: e.message || 'Sohbet yanıtı alınamadı.' };
+  }
 }

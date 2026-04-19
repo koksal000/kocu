@@ -7,7 +7,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Bot, User, Sparkles, Pencil } from 'lucide-react';
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
-import { editCodeAction, enhanceCodeAction } from '@/app/actions';
+import { editCodeAction, enhanceCodeAction, conversationalCodeChatAction } from '@/app/actions';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 
@@ -39,7 +39,11 @@ export function Chatbot() {
     
     playClickSound();
 
-    const userMessage: Message = { sender: 'user', text: input };
+    const userMessageText = input; // Kullanıcı girişini temizlemeden önce yakala
+    const userMessage: Message = { sender: 'user', text: userMessageText };
+    
+    // AI'a göndermek için yeni kullanıcı mesajı eklenmeden ÖNCEKİ geçmişi yakala
+    const chatHistoryForAI = [...messages]; 
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
@@ -48,29 +52,34 @@ export function Chatbot() {
 
     try {
         if (mode === 'edit') {
-            result = await editCodeAction(code, input);
+            result = await editCodeAction(code, userMessageText);
         } else if (mode === 'enhance') {
-            // "Enhance" does not use user input text, just triggers the enhancement
+            // "Geliştir" kullanıcı metni girişi kullanmaz, sadece geliştirmeyi tetikler
             result = await enhanceCodeAction(code);
-        } else { // 'chat' mode
-            // Placeholder for conversational chat with history
-            result = { success: true, data: "Sohbet özelliği şu anda geliştirme aşamasındadır. Şimdilik 'Kodu Düzenle' veya 'Kodu Geliştir' modlarını deneyin."};
+        } else { // 'chat' modu
+            result = await conversationalCodeChatAction(code, chatHistoryForAI, userMessageText);
         }
 
         if (result.success && result.data) {
-            if(mode === 'edit' || mode === 'enhance') {
-                setCode(result.data);
-                toast({ title: `Kod ${mode === 'edit' ? 'Düzenlendi' : 'Geliştirildi'}!`, description: `Yapay zeka yardımcısı kodunuzu güncelledi.` });
+            const aiResponse = result.data;
+            if (mode === 'edit' || mode === 'enhance') {
+                setCode(aiResponse);
+                const successMessage = `Kod başarıyla ${mode === 'edit' ? 'düzenlendi' : 'geliştirildi'}.`;
+                toast({ title: `Kod ${mode === 'edit' ? 'Düzenlendi' : 'Geliştirildi'}!`, description: `Yapay zeka kodunuzu güncelledi.` });
+                setMessages(prev => [...prev, { sender: 'ai', text: successMessage }]);
+            } else { // 'chat' modu
+                setMessages(prev => [...prev, { sender: 'ai', text: aiResponse }]);
             }
-            setMessages(prev => [...prev, { sender: 'ai', text: result.data as string }]);
         } else {
-            toast({ title: `AI Eylemi Başarısız`, description: result.error, variant: 'destructive' });
-            setMessages(prev => [...prev, { sender: 'ai', text: result.error || "Bilinmeyen bir hata oluştu."}]);
+            const errorMsg = result.error || "Bilinmeyen bir hata oluştu.";
+            toast({ title: `AI Eylemi Başarısız`, description: errorMsg, variant: 'destructive' });
+            setMessages(prev => [...prev, { sender: 'ai', text: errorMsg }]);
         }
 
     } catch (error: any) {
-        toast({ title: 'Hata', description: error.message, variant: 'destructive' });
-        setMessages(prev => [...prev, { sender: 'ai', text: error.message }]);
+        const errorMsg = error.message || "Bilinmeyen bir hata oluştu.";
+        toast({ title: 'Hata', description: errorMsg, variant: 'destructive' });
+        setMessages(prev => [...prev, { sender: 'ai', text: errorMsg }]);
     } finally {
         setIsLoading(false);
     }
@@ -94,7 +103,7 @@ export function Chatbot() {
               <div className={`rounded-lg p-3 text-sm ${
                   message.sender === 'user'
                     ? 'bg-primary text-primary-foreground'
-                    : `bg-secondary ${(mode === 'edit' || mode === 'enhance') && index === messages.length-1 ? 'hidden' : ''}`
+                    : 'bg-secondary'
                 }`}
               >
                 <p>{message.text}</p>
