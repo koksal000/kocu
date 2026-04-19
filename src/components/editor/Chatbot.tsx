@@ -24,7 +24,7 @@ export function Chatbot() {
   const [isLoading, setIsLoading] = useState(false);
   const [mode, setMode] = useState<ChatMode>('chat');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const { code, setCode } = useAppContext();
+  const { code, setCode, playClickSound } = useAppContext();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -35,7 +35,9 @@ export function Chatbot() {
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
+    if (!input.trim() && mode !== 'enhance') return;
+    
+    playClickSound();
 
     const userMessage: Message = { sender: 'user', text: input };
     setMessages(prev => [...prev, userMessage]);
@@ -52,22 +54,22 @@ export function Chatbot() {
             result = await enhanceCodeAction(code);
         } else { // 'chat' mode
             // Placeholder for conversational chat with history
-            result = { success: true, data: "Conversational chat is a work in progress. For now, try 'Edit Code' or 'Enhance Code' modes."};
+            result = { success: true, data: "Sohbet özelliği şu anda geliştirme aşamasındadır. Şimdilik 'Kodu Düzenle' veya 'Kodu Geliştir' modlarını deneyin."};
         }
 
         if (result.success && result.data) {
             if(mode === 'edit' || mode === 'enhance') {
                 setCode(result.data);
-                toast({ title: `Code ${mode === 'edit' ? 'Edited' : 'Enhanced'}!`, description: `The AI assistant has updated your code.` });
+                toast({ title: `Kod ${mode === 'edit' ? 'Düzenlendi' : 'Geliştirildi'}!`, description: `Yapay zeka yardımcısı kodunuzu güncelledi.` });
             }
             setMessages(prev => [...prev, { sender: 'ai', text: result.data as string }]);
         } else {
-            toast({ title: `AI Action Failed`, description: result.error, variant: 'destructive' });
-            setMessages(prev => [...prev, { sender: 'ai', text: result.error || "An unknown error occurred."}]);
+            toast({ title: `AI Eylemi Başarısız`, description: result.error, variant: 'destructive' });
+            setMessages(prev => [...prev, { sender: 'ai', text: result.error || "Bilinmeyen bir hata oluştu."}]);
         }
 
     } catch (error: any) {
-        toast({ title: 'Error', description: error.message, variant: 'destructive' });
+        toast({ title: 'Hata', description: error.message, variant: 'destructive' });
         setMessages(prev => [...prev, { sender: 'ai', text: error.message }]);
     } finally {
         setIsLoading(false);
@@ -76,9 +78,9 @@ export function Chatbot() {
 
   const getModeDescription = () => {
     switch(mode) {
-      case 'chat': return "Talk to the AI about your code.";
-      case 'edit': return "Instruct the AI to make specific changes to the code.";
-      case 'enhance': return "Let the AI significantly expand and improve the code.";
+      case 'chat': return "Kodunuz hakkında yapay zeka ile konuşun.";
+      case 'edit': return "Yapay zekaya kodda belirli değişiklikler yapması için talimat verin.";
+      case 'enhance': return "Yapay zekanın kodu önemli ölçüde genişletmesine ve iyileştirmesine izin verin.";
     }
   }
 
@@ -115,15 +117,15 @@ export function Chatbot() {
             <RadioGroup defaultValue="chat" onValueChange={(value: ChatMode) => setMode(value)} className="flex gap-4">
                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="chat" id="r1" />
-                    <Label htmlFor="r1">Chat</Label>
+                    <Label htmlFor="r1">Sohbet</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="edit" id="r2" />
-                    <Label htmlFor="r2">Edit Code</Label>
+                    <Label htmlFor="r2">Kodu Düzenle</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="enhance" id="r3" />
-                    <Label htmlFor="r3">Enhance Code</Label>
+                    <Label htmlFor="r3">Kodu Geliştir</Label>
                 </div>
             </RadioGroup>
           <div className="relative">
@@ -138,7 +140,7 @@ export function Chatbot() {
               {
                 mode === 'edit' ? <Pencil className="h-4 w-4" /> : 
                 mode === 'enhance' ? <Sparkles className="h-4 w-4" /> :
-                'Send'
+                'Gönder'
               }
             </Button>
           </div>

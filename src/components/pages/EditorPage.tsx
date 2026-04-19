@@ -6,7 +6,6 @@ import { PreviewView } from '@/components/editor/PreviewView';
 import { Chatbot } from '@/components/editor/Chatbot';
 import { useState } from 'react';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
-import { Separator } from '../ui/separator';
 
 export function EditorPage() {
   const [view, setView] = useState<'code' | 'preview'>('preview');
@@ -27,7 +26,7 @@ export function EditorPage() {
         <ResizablePanel defaultSize={40} minSize={20}>
            <div className="h-full flex flex-col">
             <div className="flex items-center p-2 border-b">
-                <h2 className="text-lg font-headline">AI Code Assistant</h2>
+                <h2 className="text-lg font-headline">Yapay Zeka Kod Asistanı</h2>
             </div>
             <Chatbot />
            </div>

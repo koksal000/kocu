@@ -20,33 +20,39 @@ import { useAppContext } from '@/contexts/AppContext';
 import { Button } from './ui/button';
 
 export function SidebarNav() {
-  const { activePage, setActivePage, loadProject } = useAppContext();
+  const { activePage, setActivePage, loadProject, playClickSound } = useAppContext();
   
   const navItems = [
-    { id: 'editor', label: 'Editor', icon: FileCode },
-    { id: 'chat', label: 'P2P Chat', icon: MessageSquare },
-    { id: 'saved', label: 'Saved Apps', icon: Bookmark },
-    { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'about', label: 'About', icon: Info },
+    { id: 'editor', label: 'Düzenleyici', icon: FileCode },
+    { id: 'chat', label: 'P2P Sohbet', icon: MessageSquare },
+    { id: 'saved', label: 'Kayıtlı Uygulamalar', icon: Bookmark },
+    { id: 'settings', label: 'Ayarlar', icon: Settings },
+    { id: 'about', label: 'Hakkında', icon: Info },
   ];
 
   const handleNewProject = () => {
+    playClickSound();
     // A null project represents a new, unsaved project
     loadProject({
       id: '',
-      name: 'New Project',
+      name: 'Yeni Proje',
       code: `<!DOCTYPE html>
 <html>
 <head>
-  <title>New Project</title>
+  <title>Yeni Proje</title>
 </head>
 <body>
-  <h1>Hello, World!</h1>
+  <h1>Merhaba, Dünya!</h1>
 </body>
 </html>`,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
+  }
+  
+  const handleNavClick = (page: any) => {
+    playClickSound();
+    setActivePage(page);
   }
 
   return (
@@ -59,12 +65,12 @@ export function SidebarNav() {
       </SidebarHeader>
       <SidebarContent className="p-2">
         <div className="flex flex-col gap-4">
-          <Button onClick={handleNewProject}><FilePlus2/>New Project</Button>
+          <Button onClick={handleNewProject}><FilePlus2/>Yeni Proje</Button>
           <SidebarMenu>
             {navItems.map(item => (
               <SidebarMenuItem key={item.id}>
                 <SidebarMenuButton
-                  onClick={() => setActivePage(item.id as any)}
+                  onClick={() => handleNavClick(item.id as any)}
                   isActive={activePage === item.id}
                   tooltip={{ children: item.label, side: 'right' }}
                 >

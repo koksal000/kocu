@@ -31,17 +31,19 @@ interface EditorToolbarProps {
 }
 
 export function EditorToolbar({ view, setView }: EditorToolbarProps) {
-  const { code, currentProject, setCurrentProject, undo, redo, canUndo, canRedo } = useAppContext();
+  const { code, currentProject, setCurrentProject, undo, redo, canUndo, canRedo, playClickSound } = useAppContext();
   const { toast } = useToast();
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [projectName, setProjectName] = useState('');
 
   const handleCopy = () => {
+    playClickSound();
     navigator.clipboard.writeText(code);
-    toast({ title: 'Code copied to clipboard!' });
+    toast({ title: 'Kod panoya kopyalandı!' });
   };
 
   const handleDownload = () => {
+    playClickSound();
     const blob = new Blob([code], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -51,17 +53,19 @@ export function EditorToolbar({ view, setView }: EditorToolbarProps) {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    toast({ title: 'Download started!' });
+    toast({ title: 'İndirme başladı!' });
   };
   
   const openSaveModal = () => {
-    setProjectName(currentProject?.name || 'My New App');
+    playClickSound();
+    setProjectName(currentProject?.name || 'Yeni Uygulamam');
     setIsSaveModalOpen(true);
   }
 
   const handleSave = async () => {
+    playClickSound();
     if (!projectName.trim()) {
-      toast({ title: "Project name required", variant: 'destructive' });
+      toast({ title: "Proje adı gerekli", variant: 'destructive' });
       return;
     }
     
@@ -88,59 +92,74 @@ export function EditorToolbar({ view, setView }: EditorToolbarProps) {
     await saveProject(projectToSave);
     setCurrentProject(projectToSave);
     setIsSaveModalOpen(false);
-    toast({ title: 'Project Saved!', description: `"${projectName}" has been saved.` });
+    toast({ title: 'Proje Kaydedildi!', description: `"${projectName}" kaydedildi.` });
   };
 
   const handleFullScreen = () => {
+    playClickSound();
     const element = document.getElementById(view === 'code' ? 'code-view-wrapper' : 'preview-view-iframe');
     if (element) {
       if (document.fullscreenElement) {
         document.exitFullscreen();
       } else {
         element.requestFullscreen().catch(err => {
-          toast({ title: 'Fullscreen Error', description: err.message, variant: 'destructive' });
+          toast({ title: 'Tam Ekran Hatası', description: err.message, variant: 'destructive' });
         });
       }
     }
   }
 
+  const handleSetView = (newView: 'code' | 'preview') => {
+    playClickSound();
+    setView(newView);
+  }
+
+  const handleUndo = () => {
+    playClickSound();
+    undo();
+  }
+
+  const handleRedo = () => {
+    playClickSound();
+    redo();
+  }
 
   return (
     <div className="flex items-center justify-between p-2 border-b bg-muted/30">
       <div className="flex items-center gap-1">
-        <Button variant={view === 'code' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('code')}>
-          <Code className="mr-2 h-4 w-4" /> Code
+        <Button variant={view === 'code' ? 'secondary' : 'ghost'} size="icon" onClick={() => handleSetView('code')}>
+          <Code className="h-4 w-4" />
         </Button>
-        <Button variant={view === 'preview' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('preview')}>
-          <Eye className="mr-2 h-4 w-4" /> Preview
+        <Button variant={view === 'preview' ? 'secondary' : 'ghost'} size="icon" onClick={() => handleSetView('preview')}>
+          <Eye className="h-4 w-4" />
         </Button>
       </div>
 
       <div className="flex items-center gap-1">
         <Button variant="ghost" size="icon" onClick={handleFullScreen}><Expand className="h-4 w-4" /></Button>
         <div className="h-6 border-l mx-2"></div>
-        <Button variant="ghost" size="icon" onClick={undo} disabled={!canUndo}><Undo className="h-4 w-4" /></Button>
-        <Button variant="ghost" size="icon" onClick={redo} disabled={!canRedo}><Redo className="h-4 w-4" /></Button>
+        <Button variant="ghost" size="icon" onClick={handleUndo} disabled={!canUndo}><Undo className="h-4 w-4" /></Button>
+        <Button variant="ghost" size="icon" onClick={handleRedo} disabled={!canRedo}><Redo className="h-4 w-4" /></Button>
         <div className="h-6 border-l mx-2"></div>
         <Button variant="ghost" size="icon" onClick={handleCopy}><Copy className="h-4 w-4" /></Button>
         <Button variant="ghost" size="icon" onClick={handleDownload}><Download className="h-4 w-4" /></Button>
-        <Button size="sm" onClick={openSaveModal}><Save className="mr-2 h-4 w-4" /> Save</Button>
+        <Button size="sm" onClick={openSaveModal}><Save className="mr-2 h-4 w-4" /> Kaydet</Button>
       </div>
       
       <Dialog open={isSaveModalOpen} onOpenChange={setIsSaveModalOpen}>
         <DialogContent>
             <DialogHeader>
-                <DialogTitle>{currentProject?.id ? 'Rename Project' : 'Save New Project'}</DialogTitle>
+                <DialogTitle>{currentProject?.id ? 'Projeyi Yeniden Adlandır' : 'Yeni Projeyi Kaydet'}</DialogTitle>
             </DialogHeader>
             <Input 
-                placeholder="Enter project name" 
+                placeholder="Proje adını girin" 
                 value={projectName}
                 onChange={(e) => setProjectName(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSave()}
             />
             <DialogFooter>
-                <Button variant="outline" onClick={() => setIsSaveModalOpen(false)}>Cancel</Button>
-                <Button onClick={handleSave}>Save Project</Button>
+                <Button variant="outline" onClick={() => setIsSaveModalOpen(false)}>İptal</Button>
+                <Button onClick={handleSave}>Projeyi Kaydet</Button>
             </DialogFooter>
         </DialogContent>
       </Dialog>

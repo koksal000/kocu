@@ -3,15 +3,25 @@ import React, { createContext, useContext, useState, ReactNode, Dispatch, SetSta
 import type { Project } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import useLocalStorage from '@/hooks/use-local-storage';
+import { getDBKey, setDBKey } from '@/lib/db';
 
 export type Page = 'editor' | 'chat' | 'saved' | 'settings' | 'about';
 export type Theme = 'light' | 'dark' | 'system';
+export type UiSize = 'small' | 'medium' | 'large';
 
 type CodeHistory = {
   past: string[];
   present: string;
   future: string[];
 };
+
+// A silent audio file to handle autoplay policy restrictions
+const CLICK_SOUND_DATA_URL = "data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAP//";
+let clickAudio: HTMLAudioElement;
+if (typeof window !== 'undefined') {
+  clickAudio = new Audio(CLICK_SOUND_DATA_URL);
+}
+
 
 interface AppContextType {
   activePage: Page;
@@ -32,16 +42,26 @@ interface AppContextType {
 
   theme: Theme;
   setTheme: (theme: Theme) => void;
+
+  uiSize: UiSize;
+  setUiSize: (size: UiSize) => void;
+
+  soundEffectsEnabled: boolean;
+  setSoundEffectsEnabled: (enabled: boolean) => void;
+  playClickSound: () => void;
+
+  apiKey: string;
+  setApiKey: (key: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const initialCode = `<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to CodeCrafter AI</title>
+    <title>CodeCrafter AI'a Hoş Geldiniz</title>
     <style>
         body { 
           font-family: 'Inter', sans-serif;
@@ -67,8 +87,8 @@ const initialCode = `<!DOCTYPE html>
 </head>
 <body>
     <div class="container">
-        <h1>Welcome to CodeCrafter AI</h1>
-        <p>Start by writing a prompt above and click "Generate".</p>
+        <h1>CodeCrafter AI'a Hoş Geldiniz</h1>
+        <p>Başlamak için yukarıya bir istem yazın ve "Oluştur"a tıklayın.</p>
     </div>
 </body>
 </html>`;
@@ -77,13 +97,36 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [activePage, setActivePage] = useState<Page>('editor');
   const [currentProject, setCurrentProject] = useState<Project | null>(null);
   const { toast } = useToast();
+  
   const [theme, setTheme] = useLocalStorage<Theme>('theme', 'dark');
+  const [uiSize, setUiSize] = useLocalStorage<UiSize>('uiSize', 'medium');
+  const [soundEffectsEnabled, setSoundEffectsEnabled] = useLocalStorage<boolean>('soundEffects', true);
+  const [apiKey, setApiKeyState] = useState('');
+
 
   const [history, setHistory] = useState<CodeHistory>({
     past: [],
     present: initialCode,
     future: [],
   });
+
+  useEffect(() => {
+    getDBKey('geminiApiKey').then(key => {
+        if(key) setApiKeyState(key);
+    });
+  }, []);
+
+  const setApiKey = (key: string) => {
+    setApiKeyState(key);
+    setDBKey('geminiApiKey', key);
+  }
+
+  const playClickSound = useCallback(() => {
+    if (soundEffectsEnabled && clickAudio) {
+      clickAudio.currentTime = 0;
+      clickAudio.play().catch(e => console.error("Ses çalma hatası:", e));
+    }
+  }, [soundEffectsEnabled]);
 
   const resetHistory = (initialCode: string) => {
     setHistory({ past: [], present: initialCode, future: [] });
@@ -137,8 +180,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     resetHistory(project.code);
     setActivePage('editor');
     toast({
-      title: "Project Loaded",
-      description: `"${project.name}" is now active in the editor.`,
+      title: "Proje Yüklendi",
+      description: `"${project.name}" şimdi düzenleyicide aktif.`,
     })
   }
   
@@ -153,6 +196,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [theme]);
 
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.dataset.uiSize = uiSize;
+  }, [uiSize]);
+
 
   const canUndo = history.past.length > 0;
   const canRedo = history.future.length > 0;
@@ -163,7 +211,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       currentProject, setCurrentProject, loadProject,
       code: history.present, setCode,
       history, undo, redo, canUndo, canRedo,
-      theme, setTheme
+      theme, setTheme,
+      uiSize, setUiSize,
+      soundEffectsEnabled, setSoundEffectsEnabled, playClickSound,
+      apiKey, setApiKey
     }}>
       {children}
     </AppContext.Provider>

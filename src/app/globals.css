@@ -56,4 +56,10 @@
   body {
     @apply bg-background text-foreground;
   }
+  html[data-ui-size="small"] {
+    font-size: 14px;
+  }
+  html[data-ui-size="large"] {
+    font-size: 17px;
+  }
 }

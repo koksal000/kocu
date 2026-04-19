@@ -10,28 +10,28 @@ export function AboutPage() {
         <CardHeader className="text-center">
             <Logo className="h-16 w-16 mx-auto" />
             <CardTitle className="text-3xl font-headline mt-4">CodeCrafter AI</CardTitle>
-            <p className="text-muted-foreground">AI-Powered HTML Code Generation & Collaboration</p>
+            <p className="text-muted-foreground">Yapay Zeka Destekli HTML Kod Üretimi ve İşbirliği</p>
         </CardHeader>
         <CardContent className="prose prose-invert prose-p:text-foreground/80 prose-headings:text-foreground mx-auto">
             <p>
-              CodeCrafter AI is a powerful, all-in-one tool designed for rapid web application development, 
-              powered by Google's Gemini AI. Whether you're a seasoned developer or just starting, 
-              CodeCrafter AI accelerates your workflow from a simple idea to a complete, single-file HTML application.
+              CodeCrafter AI, Google'ın Gemini yapay zekası tarafından desteklenen, hızlı web uygulaması geliştirme için 
+              tasarlanmış güçlü, hepsi bir arada bir araçtır. İster deneyimli bir geliştirici olun, ister yeni başlıyor olun, 
+              CodeCrafter AI basit bir fikirden eksiksiz, tek dosyalı bir HTML uygulamasına giden iş akışınızı hızlandırır.
             </p>
             
-            <h3 className="font-headline">Core Features</h3>
+            <h3 className="font-headline">Temel Özellikler</h3>
             <ul>
-                <li><strong>AI Code Generation:</strong> Instantly generate HTML, CSS, and JavaScript from a natural language prompt.</li>
-                <li><strong>Intelligent Prompt Refinement:</strong> Let AI enhance your simple ideas into detailed prompts for better results.</li>
-                <li><strong>Live Editor & Preview:</strong> See your code come to life in real-time with an interactive editor and live preview pane.</li>
-                <li><strong>AI Code Assistant:</strong> Chat with an AI that understands your code. Ask it to make edits, enhance features, or explain concepts.</li>
-                <li><strong>Local Project Management:</strong> Save and manage your projects directly in your browser using IndexedDB.</li>
-                <li><strong>P2P Collaboration:</strong> (Coming Soon) Share your projects and collaborate with friends in real-time using a secure, peer-to-peer chat.</li>
+                <li><strong>Yapay Zeka ile Kod Üretimi:</strong> Doğal bir dil isteminden anında HTML, CSS ve JavaScript oluşturun.</li>
+                <li><strong>Akıllı İstem İyileştirme:</strong> Yapay zekanın basit fikirlerinizi daha iyi sonuçlar için ayrıntılı istemlere dönüştürmesine izin verin.</li>
+                <li><strong>Canlı Düzenleyici ve Önizleme:</strong> Etkileşimli bir düzenleyici ve canlı önizleme bölmesi ile kodunuzun gerçek zamanlı olarak canlandığını görün.</li>
+                <li><strong>Yapay Zeka Kod Asistanı:</strong> Kodunuzu anlayan bir yapay zeka ile sohbet edin. Düzenlemeler yapmasını, özellikleri geliştirmesini veya kavramları açıklamasını isteyin.</li>
+                <li><strong>Yerel Proje Yönetimi:</strong> Projelerinizi doğrudan tarayıcınızda IndexedDB kullanarak kaydedin ve yönetin.</li>
+                <li><strong>P2P İşbirliği:</strong> (Yakında) Projelerinizi paylaşın ve güvenli, eşler arası bir sohbet kullanarak arkadaşlarınızla gerçek zamanlı olarak işbirliği yapın.</li>
             </ul>
 
             <p>
-              Built with Next.js, shadcn/ui, and the Genkit framework, CodeCrafter AI is a showcase of modern web technologies 
-              and the power of generative AI.
+              Next.js, shadcn/ui ve Genkit çatısı ile oluşturulan CodeCrafter AI, modern web teknolojilerinin
+              ve üretken yapay zekanın gücünün bir vitrinidir.
             </p>
         </CardContent>
       </Card>

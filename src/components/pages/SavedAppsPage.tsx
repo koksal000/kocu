@@ -12,7 +12,7 @@ import { useAppContext } from '@/contexts/AppContext';
 
 export function SavedAppsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const { loadProject } = useAppContext();
+  const { loadProject, playClickSound } = useAppContext();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -25,20 +25,27 @@ export function SavedAppsPage() {
   };
 
   const handleDelete = async (id: string, name: string) => {
+    playClickSound();
     await deleteProject(id);
     toast({
-      title: 'Project Deleted',
-      description: `"${name}" has been removed.`,
+      title: 'Proje Silindi',
+      description: `"${name}" kaldırıldı.`,
     });
     loadSavedProjects();
   };
   
   const handleClearData = async (id: string, name: string) => {
+    playClickSound();
     await clearProjectData(id);
      toast({
-      title: 'Project Data Cleared',
-      description: `Local storage data for "${name}" has been cleared.`,
+      title: 'Proje Verileri Temizlendi',
+      description: `"${name}" için yerel depolama verileri temizlendi.`,
     });
+  }
+
+  const handleLoadProject = (project: Project) => {
+    playClickSound();
+    loadProject(project);
   }
 
   const formatBytes = (bytes: number, decimals = 2) => {
@@ -52,7 +59,7 @@ export function SavedAppsPage() {
 
   return (
     <div className="p-4 lg:p-6 h-full">
-      <h1 className="text-2xl font-headline mb-4">Saved Applications</h1>
+      <h1 className="text-2xl font-headline mb-4">Kayıtlı Uygulamalar</h1>
       {projects.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {projects.map(project => (
@@ -62,7 +69,7 @@ export function SavedAppsPage() {
                   <div>
                     <CardTitle className="font-headline">{project.name}</CardTitle>
                     <CardDescription>
-                      Updated {new Date(project.updatedAt).toLocaleDateString()}
+                      Güncellenme: {new Date(project.updatedAt).toLocaleDateString()}
                     </CardDescription>
                   </div>
                    <DropdownMenu>
@@ -73,25 +80,25 @@ export function SavedAppsPage() {
                       <AlertDialog>
                           <AlertDialogTrigger asChild>
                              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                <Trash2 className="mr-2 h-4 w-4"/>Delete Project
+                                <Trash2 className="mr-2 h-4 w-4"/>Projeyi Sil
                               </DropdownMenuItem>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogTitle>Emin misiniz?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                This will permanently delete the project "{project.name}". This action cannot be undone.
+                                Bu eylem, "{project.name}" projesini kalıcı olarak silecektir. Bu işlem geri alınamaz.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDelete(project.id, project.name)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+                              <AlertDialogCancel>İptal</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDelete(project.id, project.name)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Sil</AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
 
                         <DropdownMenuItem onClick={() => handleClearData(project.id, project.name)}>
-                            <Eraser className="mr-2 h-4 w-4"/>Clear Saved Data
+                            <Eraser className="mr-2 h-4 w-4"/>Kayıtlı Verileri Temizle
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -101,15 +108,15 @@ export function SavedAppsPage() {
                 <div className="text-sm text-muted-foreground space-y-2">
                     <div className="flex items-center gap-2">
                         <FileCode className="h-4 w-4" />
-                        <span>Code Size: {formatBytes(project.code.length)}</span>
+                        <span>Kod Boyutu: {formatBytes(project.code.length)}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <Clock className="h-4 w-4" />
-                        <span>Created: {new Date(project.createdAt).toLocaleDateString()}</span>
+                        <span>Oluşturulma: {new Date(project.createdAt).toLocaleDateString()}</span>
                     </div>
                 </div>
-                <Button className="w-full mt-4" onClick={() => loadProject(project)}>
-                  Load in Editor
+                <Button className="w-full mt-4" onClick={() => handleLoadProject(project)}>
+                  Düzenleyicide Aç
                 </Button>
               </CardContent>
             </Card>
@@ -118,8 +125,8 @@ export function SavedAppsPage() {
       ) : (
         <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground border-2 border-dashed rounded-lg p-8">
             <Bookmark className="h-12 w-12 mb-4" />
-            <h2 className="text-xl font-semibold">No Saved Applications</h2>
-            <p>Your saved projects will appear here. Create an app and click "Save" in the editor!</p>
+            <h2 className="text-xl font-semibold">Kayıtlı Uygulama Yok</h2>
+            <p>Kaydedilen projeleriniz burada görünecektir. Bir uygulama oluşturun ve düzenleyicide "Kaydet"e tıklayın!</p>
         </div>
       )}
     </div>

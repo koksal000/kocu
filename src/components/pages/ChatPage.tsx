@@ -3,14 +3,14 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { UserPlus, Send, Paperclip, Share2, Video, Image as ImageIcon } from 'lucide-react';
+import { UserPlus, Send, MessageSquare } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { getDBKey, setDBKey } from '@/lib/db';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from '../ui/card';
 import { ScrollArea } from '../ui/scroll-area';
 
-// NOTE: This is a UI placeholder. Peer.js functionality is not implemented.
+// NOT: Bu bir arayüz yer tutucusudur. Peer.js işlevselliği uygulanmamıştır.
 
 const generatePeerId = () => Math.random().toString(36).substring(2, 10);
 
@@ -40,7 +40,7 @@ export function ChatPage() {
 
   const handleSetup = async () => {
     if (!username.trim()) {
-      toast({ title: "Username required", description: "Please enter a username.", variant: "destructive" });
+      toast({ title: "Kullanıcı adı gerekli", description: "Lütfen bir kullanıcı adı girin.", variant: "destructive" });
       return;
     }
     const newPeerId = generatePeerId();
@@ -50,14 +50,14 @@ export function ChatPage() {
     
     setPeerId(newPeerId);
     setIsSetupOpen(false);
-    toast({ title: "Setup complete!", description: `Welcome, ${username}!` });
+    toast({ title: "Kurulum tamamlandı!", description: `Hoşgeldin, ${username}!` });
   };
   
   const handleProfilePicUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 10 * 1024 * 1024) {
-        toast({ title: "File too large", description: "Profile picture must be under 10MB.", variant: "destructive" });
+        toast({ title: "Dosya çok büyük", description: "Profil resmi 10MB'ın altında olmalıdır.", variant: "destructive" });
         return;
       }
       const reader = new FileReader();
@@ -72,8 +72,8 @@ export function ChatPage() {
       <Dialog open={isSetupOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Welcome to P2P Chat</DialogTitle>
-            <DialogDescription>Set up your profile to start connecting with friends.</DialogDescription>
+            <DialogTitle>P2P Sohbete Hoş Geldiniz</DialogTitle>
+            <DialogDescription>Arkadaşlarınızla bağlantı kurmaya başlamak için profilinizi ayarlayın.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="flex flex-col items-center gap-4">
@@ -83,10 +83,10 @@ export function ChatPage() {
               </Avatar>
               <Input type="file" accept="image/*" onChange={handleProfilePicUpload} />
             </div>
-            <Input placeholder="Enter your username" value={username} onChange={(e) => setUsername(e.target.value)} />
+            <Input placeholder="Kullanıcı adınızı girin" value={username} onChange={(e) => setUsername(e.target.value)} />
           </div>
           <DialogFooter>
-            <Button onClick={handleSetup}>Save and Continue</Button>
+            <Button onClick={handleSetup}>Kaydet ve Devam Et</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -101,7 +101,7 @@ export function ChatPage() {
             </Avatar>
             <div>
               <p className="font-semibold">{username}</p>
-              <p className="text-xs text-muted-foreground">ID: {peerId} (offline)</p>
+              <p className="text-xs text-muted-foreground">ID: {peerId} (çevrimdışı)</p>
             </div>
             <Button variant="ghost" size="icon" className="ml-auto"><UserPlus/></Button>
           </div>
@@ -109,7 +109,7 @@ export function ChatPage() {
         <ScrollArea className="flex-1">
           {/* Friend List Placeholder */}
           <div className="p-4 text-center text-muted-foreground">
-             <p>Add friends to start chatting.</p>
+             <p>Sohbete başlamak için arkadaş ekleyin.</p>
           </div>
         </ScrollArea>
       </div>
@@ -119,18 +119,17 @@ export function ChatPage() {
           <Card className="text-center w-80">
             <CardContent className="p-6">
                 <MessageSquare className="mx-auto h-12 w-12 text-muted-foreground" />
-                <h3 className="mt-4 text-lg font-medium">Select a friend to chat</h3>
+                <h3 className="mt-4 text-lg font-medium">Sohbet için bir arkadaş seçin</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Your conversations will appear here. P2P Chat functionality is currently in development.
+                  Konuşmalarınız burada görünecektir. P2P Sohbet işlevi şu anda geliştirme aşamasındadır.
                 </p>
             </CardContent>
           </Card>
         </div>
         <div className="border-t p-4 bg-background">
           <div className="relative">
-            <Input placeholder="Type a message... (feature disabled)" disabled className="pr-24"/>
+            <Input placeholder="Bir mesaj yazın... (özellik devre dışı)" disabled className="pr-24"/>
             <div className="absolute top-1/2 right-2 -translate-y-1/2 flex items-center gap-1">
-              <Button variant="ghost" size="icon" disabled><Paperclip /></Button>
               <Button disabled><Send /></Button>
             </div>
           </div>
