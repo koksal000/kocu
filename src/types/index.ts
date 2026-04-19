@@ -1,3 +1,5 @@
+import { DataConnection } from "peerjs";
+
 export interface Project {
   id: string;
   name: string;
@@ -7,21 +9,22 @@ export interface Project {
 }
 
 export interface Friend {
-  id: string;
+  id: string; // This will be the peer ID
   username: string;
   profilePic?: string;
   status: 'online' | 'offline';
 }
 
 export interface FriendRequest {
-  id: string;
+  id: string; // This will be the peer ID
   username: string;
   profilePic?: string;
+  conn?: DataConnection; // The temporary connection object
 }
 
 export interface ChatMessage {
   id: string;
-  sender: 'me' | string; // 'me' or friend's id
+  sender: string; // sender's peer id
   text: string;
   timestamp: number;
 }

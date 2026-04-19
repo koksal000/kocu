@@ -150,7 +150,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [soundEffectsEnabled, setSoundEffectsEnabled] = useLocalStorage<boolean>('soundEffects', true);
   const [apiKey, setApiKeyState] = useState('');
 
-  const [friendRequests, setFriendRequests] = useLocalStorage<FriendRequest[]>('friend-requests', []);
+  const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
   const hasNewFriendRequests = friendRequests.length > 0;
 
 
@@ -161,9 +161,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   });
 
   useEffect(() => {
-    getDBKey('geminiApiKey').then(key => {
-        if(key) setApiKeyState(key);
-    });
+    const loadInitialData = async () => {
+      const storedApiKey = await getDBKey('geminiApiKey');
+      if(storedApiKey) setApiKeyState(storedApiKey);
+
+      const storedRequests = await getDBKey('friend-requests');
+      if (storedRequests && Array.isArray(storedRequests)) {
+        setFriendRequests(storedRequests);
+      }
+    };
+    loadInitialData();
   }, []);
 
   const setApiKey = (key: string) => {
