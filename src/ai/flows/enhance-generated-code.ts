@@ -37,9 +37,9 @@ const enhanceCodePrompt = ai.definePrompt({
 Ensure that the output is a complete, single HTML file, embedding all CSS within <style> tags and all JavaScript within <script> tags. Do not produce partial code or external file references.
 
 Existing HTML Code:
-```html
+\\\`\\\`\\\`html
 {{{existingCode}}}
-```
+\\\`\\\`\\\`
 
 User's Enhancement Instructions:
 {{{userPrompt}}}

@@ -31,13 +31,13 @@ const editGeneratedCodePrompt = ai.definePrompt({
   output: { schema: EditGeneratedCodeOutputSchema },
   prompt: `You are an expert HTML developer. Your task is to modify the provided HTML code based on the user's instructions.
 
-Return ONLY the complete, modified HTML code. Do not include any conversational text, markdown formatting (like ```html), or any other output beyond the HTML itself.
+Return ONLY the complete, modified HTML code. Do not include any conversational text, markdown formatting (like \`\`\`html), or any other output beyond the HTML itself.
 
 Current HTML Code:
 
-```html
+\`\`\`html
 {{{currentHtmlCode}}}
-```
+\`\`\`
 
 Edit Instructions:
 {{{editInstructions}}}

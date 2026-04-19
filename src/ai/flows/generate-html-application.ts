@@ -49,10 +49,7 @@ Your task is to generate a complete HTML file, including all necessary CSS embed
 
 The user will provide a natural language description of the application they want. Your goal is to produce a functional and well-structured HTML application that meets their request.
 
-Return ONLY the HTML code. Do not include any additional text, explanations, or markdown fences (e.g., 
-```html
- or 
-```). The output should be ready to be saved as an .html file.
+Return ONLY the HTML code. Do not include any additional text, explanations, or markdown fences (e.g., \\\`\\\`\\\`html or \\\`\\\`\\\`). The output should be ready to be saved as an .html file.
 
 Here is the user's request:
 {{{prompt}}}`,

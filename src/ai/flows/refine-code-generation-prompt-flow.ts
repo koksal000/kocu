@@ -39,7 +39,7 @@ Your refined prompt should:
 4. Outline interactive elements and their JavaScript logic (e.g., form submissions, button clicks, animations).
 5. Include any specific content requirements or examples.
 6. Emphasize that the output should be a single, complete HTML file with all CSS and JavaScript embedded.
-7. Do NOT include any markdown code blocks (e.g., ```html) or any other formatting besides the refined prompt itself.
+7. Do NOT include any markdown code blocks (e.g., \\\`\\\`\\\`html) or any other formatting besides the refined prompt itself.
 
 Initial Prompt: {{{this}}}
 
