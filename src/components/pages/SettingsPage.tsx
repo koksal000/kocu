@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "../ui/switch";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { clearAllData } from "@/lib/db";
 
 export function SettingsPage() {
   const { 
@@ -28,6 +30,26 @@ export function SettingsPage() {
     // The key is already updated on change, this button is for user confirmation
     toast({ title: "API Anahtarı Kaydedildi", description: "Gemini API anahtarınız tarayıcı deposuna kaydedildi."});
   }
+
+  const handleClearData = async () => {
+    playClickSound();
+    try {
+        await clearAllData();
+        toast({
+            title: "Veriler Temizlendi",
+            description: "Tüm uygulama verileri başarıyla silindi. Uygulama yeniden başlatılıyor.",
+        });
+        setTimeout(() => {
+            window.location.reload();
+        }, 1500);
+    } catch (error: any) {
+        toast({
+            title: "Veri Temizleme Başarısız",
+            description: typeof error === 'string' ? error : (error.message || "Veritabanı silinirken bir hata oluştu."),
+            variant: "destructive",
+        });
+    }
+  };
 
   return (
     <div className="p-4 lg:p-6 space-y-6">
@@ -115,6 +137,36 @@ export function SettingsPage() {
           <div className="mt-2 p-4 bg-muted rounded-md font-code text-sm">
             GEMINI_API_KEY=YOUR_API_KEY_HERE
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-destructive">
+        <CardHeader>
+          <CardTitle className="text-destructive">Tehlikeli Alan</CardTitle>
+          <CardDescription>
+            Bu eylemler geri alınamaz. Lütfen dikkatli olun.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive">Tüm Uygulama Verilerini Sil</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Kesinlikle emin misiniz?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Bu eylem, tüm kayıtlı projeleriniz ve P2P sohbet verileriniz dahil olmak üzere tüm uygulama verilerinizi kalıcı olarak silecektir. Bu işlem geri alınamaz.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>İptal</AlertDialogCancel>
+                <AlertDialogAction onClick={handleClearData} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                  Evet, tüm verileri sil
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </CardContent>
       </Card>
     </div>

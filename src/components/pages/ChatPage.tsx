@@ -55,13 +55,22 @@ export function ChatPage() {
     await setDBKey('chat-history', messagesToStore);
   }, [messages]);
 
+  const generateRandomId = (length: number) => {
+    let result = '';
+    const characters = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    for (let i = 0; i < length; i++) {
+        result += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    return result;
+  };
 
   const initializePeer = useCallback((id?: string) => {
     if (peerRef.current) {
         peerRef.current.destroy();
     }
     
-    const peer = new Peer(id, {
+    const peerId = id || generateRandomId(10);
+    const peer = new Peer(peerId, {
         // For local development, you might need to run your own PeerJS server.
         // For production, you can use the public PeerJS server (with an API key).
     });
@@ -104,7 +113,7 @@ export function ChatPage() {
           toast({ title: "Kullanıcı Çevrimdışı", description: "Bu kullanıcıya şu anda ulaşılamıyor.", variant: 'destructive'});
           setIsConnecting(false);
         } else if (err.type === 'id-taken') {
-          toast({ title: 'Oturum Hatası', description: 'Kimliğiniz başka bir sekmede/tarayıcıda zaten kullanılıyor. Yeni bir oturum kimliği oluşturuluyor...', variant: 'destructive' });
+          toast({ title: 'Oturum Hatası', description: 'Kimliğiniz başka bir sekmede/tarayıcıda zaten kullanılıyor. 10 haneli yeni bir oturum kimliği oluşturuluyor...', variant: 'destructive' });
           // The ID is taken, likely from a stale session in another tab. Re-initialize without an ID to get a new one.
           initializePeer();
         } else {

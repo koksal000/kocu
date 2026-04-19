@@ -121,3 +121,35 @@ export const getDBKey = async (key: string): Promise<any> => {
         request.onerror = () => reject('Error getting DB key');
     });
 };
+
+export const clearAllData = async (): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    if (typeof window === 'undefined') {
+      return reject('IndexedDB is not available in this environment.');
+    }
+    
+    // It's crucial to close the existing connection before deleting the database.
+    if (db) {
+      db.close();
+      db = null;
+    }
+
+    const request = indexedDB.deleteDatabase(DB_NAME);
+
+    request.onerror = (event) => {
+      console.error("Error deleting database.", event);
+      reject('Error deleting database.');
+    };
+
+    request.onsuccess = () => {
+      console.log("Database deleted successfully.");
+      resolve();
+    };
+
+    request.onblocked = () => {
+      // This happens if the db is open in other tabs.
+      console.warn("Database deletion is blocked. Please close other tabs with this app open.");
+      reject('Veritabanı silme engellendi. Lütfen bu uygulamanın açık olduğu diğer sekmeleri kapatın.');
+    };
+  });
+};
