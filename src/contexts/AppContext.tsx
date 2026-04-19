@@ -16,7 +16,7 @@ type CodeHistory = {
 };
 
 // A silent audio file to handle autoplay policy restrictions
-const CLICK_SOUND_DATA_URL = "data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAP//";
+const CLICK_SOUND_DATA_URL = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAVgAAAFYAAQACAAgAZGF0YQAAAAA=";
 let clickAudio: HTMLAudioElement;
 if (typeof window !== 'undefined') {
   clickAudio = new Audio(CLICK_SOUND_DATA_URL);
