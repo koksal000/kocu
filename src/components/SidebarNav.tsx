@@ -6,6 +6,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/Logo';
 import {
@@ -21,6 +22,7 @@ import { Button } from './ui/button';
 
 export function SidebarNav() {
   const { activePage, setActivePage, loadProject, playClickSound } = useAppContext();
+  const { isMobile, setOpenMobile } = useSidebar();
   
   const navItems = [
     { id: 'editor', label: 'Düzenleyici', icon: FileCode },
@@ -48,11 +50,17 @@ export function SidebarNav() {
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
+    if (isMobile) {
+      setOpenMobile(false);
+    }
   }
   
   const handleNavClick = (page: any) => {
     playClickSound();
     setActivePage(page);
+    if (isMobile) {
+      setOpenMobile(false);
+    }
   }
 
   return (

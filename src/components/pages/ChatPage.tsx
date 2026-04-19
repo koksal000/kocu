@@ -75,7 +75,6 @@ export function ChatPage() {
             showCloseButton={false} 
             onEscapeKeyDown={e => e.preventDefault()} 
             onPointerDownOutside={e => e.preventDefault()}
-            className="sm:max-w-md"
         >
           <DialogHeader>
             <DialogTitle>P2P Sohbete Hoş Geldiniz</DialogTitle>
