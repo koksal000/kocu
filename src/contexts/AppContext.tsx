@@ -1,6 +1,6 @@
 'use client';
 import React, { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback, useEffect } from 'react';
-import type { Project } from '@/types';
+import type { Project, FriendRequest } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { getDBKey, setDBKey } from '@/lib/db';
@@ -34,20 +34,35 @@ const playGeneratedClick = () => {
 
     const now = audioCtx.currentTime;
 
-    const oscillator = audioCtx.createOscillator();
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(1200, now);
-    oscillator.frequency.exponentialRampToValueAtTime(800, now + 0.05);
+    // First oscillator
+    const osc1 = audioCtx.createOscillator();
+    osc1.type = 'triangle';
+    osc1.frequency.setValueAtTime(1000, now);
+    osc1.frequency.exponentialRampToValueAtTime(400, now + 0.1);
+
+    // Second oscillator for a bit of 'snap'
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = 'square';
+    osc2.frequency.setValueAtTime(1200, now);
+    osc2.frequency.exponentialRampToValueAtTime(200, now + 0.08);
 
     const gainNode = audioCtx.createGain();
-    gainNode.gain.setValueAtTime(0.2, now);
+    gainNode.gain.setValueAtTime(0.3, now);
     gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
 
-    oscillator.connect(gainNode);
+    const gainNode2 = audioCtx.createGain();
+    gainNode2.gain.setValueAtTime(0.1, now);
+    gainNode2.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+    osc1.connect(gainNode);
+    osc2.connect(gainNode2);
     gainNode.connect(audioCtx.destination);
+    gainNode2.connect(audioCtx.destination);
     
-    oscillator.start(now);
-    oscillator.stop(now + 0.1);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.1);
+    osc2.stop(now + 0.08);
 };
 
 
@@ -80,6 +95,10 @@ interface AppContextType {
 
   apiKey: string;
   setApiKey: (key: string) => void;
+
+  friendRequests: FriendRequest[];
+  setFriendRequests: Dispatch<SetStateAction<FriendRequest[]>>;
+  hasNewFriendRequests: boolean;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -130,6 +149,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [uiSize, setUiSize] = useLocalStorage<UiSize>('uiSize', 'medium');
   const [soundEffectsEnabled, setSoundEffectsEnabled] = useLocalStorage<boolean>('soundEffects', true);
   const [apiKey, setApiKeyState] = useState('');
+
+  const [friendRequests, setFriendRequests] = useLocalStorage<FriendRequest[]>('friend-requests', []);
+  const hasNewFriendRequests = friendRequests.length > 0;
 
 
   const [history, setHistory] = useState<CodeHistory>({
@@ -241,7 +263,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       theme, setTheme,
       uiSize, setUiSize,
       soundEffectsEnabled, setSoundEffectsEnabled, playClickSound,
-      apiKey, setApiKey
+      apiKey, setApiKey,
+      friendRequests, setFriendRequests, hasNewFriendRequests
     }}>
       {children}
     </AppContext.Provider>

@@ -21,7 +21,7 @@ import { useAppContext } from '@/contexts/AppContext';
 import { Button } from './ui/button';
 
 export function SidebarNav() {
-  const { activePage, setActivePage, loadProject, playClickSound } = useAppContext();
+  const { activePage, setActivePage, loadProject, playClickSound, hasNewFriendRequests } = useAppContext();
   const { isMobile, setOpenMobile } = useSidebar();
   
   const navItems = [
@@ -84,6 +84,12 @@ export function SidebarNav() {
                 >
                   <item.icon />
                   <span>{item.label}</span>
+                   {item.id === 'chat' && hasNewFriendRequests && (
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 flex h-3 w-3 group-data-[collapsible=icon]:right-1.5 group-data-[collapsible=icon]:top-1.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                    </span>
+                  )}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
