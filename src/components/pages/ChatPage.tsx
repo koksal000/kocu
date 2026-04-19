@@ -9,6 +9,7 @@ import { getDBKey, setDBKey } from '@/lib/db';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from '../ui/card';
 import { ScrollArea } from '../ui/scroll-area';
+import { Label } from '../ui/label';
 
 // NOT: Bu bir arayüz yer tutucusudur. Peer.js işlevselliği uygulanmamıştır.
 
@@ -70,23 +71,36 @@ export function ChatPage() {
   return (
     <div className="flex h-full">
       <Dialog open={isSetupOpen}>
-        <DialogContent>
+        <DialogContent 
+            showCloseButton={false} 
+            onEscapeKeyDown={e => e.preventDefault()} 
+            onPointerDownOutside={e => e.preventDefault()}
+            className="sm:max-w-md"
+        >
           <DialogHeader>
             <DialogTitle>P2P Sohbete Hoş Geldiniz</DialogTitle>
             <DialogDescription>Arkadaşlarınızla bağlantı kurmaya başlamak için profilinizi ayarlayın.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="flex flex-col items-center gap-4">
-              <Avatar className="h-24 w-24">
-                <AvatarImage src={profilePic ?? undefined} alt={username} />
-                <AvatarFallback>{username.charAt(0).toUpperCase()}</AvatarFallback>
-              </Avatar>
-              <Input type="file" accept="image/*" onChange={handleProfilePicUpload} />
+            <div className="flex flex-col items-center gap-2">
+                <Label htmlFor="profile-pic-upload" className="cursor-pointer rounded-full">
+                  <Avatar className="h-24 w-24">
+                    <AvatarImage src={profilePic ?? undefined} alt={username} />
+                    <AvatarFallback>{username ? username.charAt(0).toUpperCase() : <UserPlus className="h-8 w-8"/>}</AvatarFallback>
+                  </Avatar>
+                </Label>
+                <Input id="profile-pic-upload" type="file" accept="image/*" onChange={handleProfilePicUpload} className="hidden"/>
+                <Button variant="outline" size="sm" onClick={() => document.getElementById('profile-pic-upload')?.click()}>
+                    Resim seç
+                </Button>
             </div>
-            <Input placeholder="Kullanıcı adınızı girin" value={username} onChange={(e) => setUsername(e.target.value)} />
+            <div className="space-y-1.5">
+                <Label htmlFor="username-input">Kullanıcı Adı</Label>
+                <Input id="username-input" placeholder="Kullanıcı adınızı girin" value={username} onChange={(e) => setUsername(e.target.value)} />
+            </div>
           </div>
           <DialogFooter>
-            <Button onClick={handleSetup}>Kaydet ve Devam Et</Button>
+            <Button onClick={handleSetup} className="w-full">Kaydet ve Devam Et</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

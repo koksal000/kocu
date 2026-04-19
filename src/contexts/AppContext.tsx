@@ -15,12 +15,40 @@ type CodeHistory = {
   future: string[];
 };
 
-// A silent audio file to handle autoplay policy restrictions
-const CLICK_SOUND_DATA_URL = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAVgAAAFYAAQACAAgAZGF0YQAAAAA=";
-let clickAudio: HTMLAudioElement;
-if (typeof window !== 'undefined') {
-  clickAudio = new Audio(CLICK_SOUND_DATA_URL);
-}
+let audioCtx: AudioContext | null = null;
+
+const playGeneratedClick = () => {
+    if (typeof window === 'undefined') return;
+    if (!audioCtx) {
+        try {
+            audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        } catch(e) {
+            console.error("Web Audio API is not supported in this browser.");
+            return;
+        }
+    }
+    
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+
+    const now = audioCtx.currentTime;
+
+    const oscillator = audioCtx.createOscillator();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(1200, now);
+    oscillator.frequency.exponentialRampToValueAtTime(800, now + 0.05);
+
+    const gainNode = audioCtx.createGain();
+    gainNode.gain.setValueAtTime(0.2, now);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    oscillator.start(now);
+    oscillator.stop(now + 0.1);
+};
 
 
 interface AppContextType {
@@ -122,9 +150,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const playClickSound = useCallback(() => {
-    if (soundEffectsEnabled && clickAudio) {
-      clickAudio.currentTime = 0;
-      clickAudio.play().catch(e => console.error("Ses çalma hatası:", e));
+    if (soundEffectsEnabled) {
+      playGeneratedClick();
     }
   }, [soundEffectsEnabled]);
 
