@@ -102,10 +102,15 @@ export function ChatPage() {
         console.error('PeerJS error:', err);
         if (err.type === 'peer-unavailable') {
           toast({ title: "Kullanıcı Çevrimdışı", description: "Bu kullanıcıya şu anda ulaşılamıyor.", variant: 'destructive'});
+          setIsConnecting(false);
+        } else if (err.type === 'id-taken') {
+          toast({ title: 'Oturum Hatası', description: 'Kimliğiniz başka bir sekmede/tarayıcıda zaten kullanılıyor. Yeni bir oturum kimliği oluşturuluyor...', variant: 'destructive' });
+          // The ID is taken, likely from a stale session in another tab. Re-initialize without an ID to get a new one.
+          initializePeer();
         } else {
           toast({ title: 'Bağlantı Hatası', description: `Bir hata oluştu: ${err.message}`, variant: 'destructive' });
+          setIsConnecting(false);
         }
-        setIsConnecting(false);
     });
 
     peer.on('disconnected', () => {
