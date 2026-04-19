@@ -55,6 +55,9 @@ User's Latest Message:
 user: {{{userMessage}}}
 
 AI Response:`,
+  config: {
+    maxOutputTokens: 2048,
+  },
 });
 
 const conversationalCodeChatFlow = ai.defineFlow(
