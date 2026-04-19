@@ -69,7 +69,7 @@ export function ChatPage() {
 
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full flex-col md:flex-row">
       <Dialog open={isSetupOpen}>
         <DialogContent 
             showCloseButton={false} 
@@ -105,7 +105,7 @@ export function ChatPage() {
       </Dialog>
 
       {/* Main Chat UI */}
-      <div className="w-1/3 border-r flex flex-col">
+      <div className="flex flex-col border-b md:w-1/3 md:border-r md:border-b-0">
         <div className="p-4 border-b">
           <div className="flex items-center gap-2">
             <Avatar>
@@ -127,9 +127,9 @@ export function ChatPage() {
         </ScrollArea>
       </div>
 
-      <div className="w-2/3 flex flex-col bg-muted/20">
-        <div className="flex-1 flex items-center justify-center">
-          <Card className="text-center w-80">
+      <div className="flex w-full flex-1 flex-col bg-muted/20 md:w-2/3">
+        <div className="flex-1 flex items-center justify-center p-4">
+          <Card className="text-center w-full max-w-sm">
             <CardContent className="p-6">
                 <MessageSquare className="mx-auto h-12 w-12 text-muted-foreground" />
                 <h3 className="mt-4 text-lg font-medium">Sohbet için bir arkadaş seçin</h3>
