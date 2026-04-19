@@ -8,15 +8,13 @@ import { Sidebar, SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 export default function Home() {
   return (
     <SidebarProvider>
-      <div className="flex h-screen w-full flex-col @container/main">
-        <Sidebar collapsible="icon" className="transition-all duration-300">
-          <SidebarNav />
-        </Sidebar>
-        <SidebarInset className="flex flex-col">
-          <Header />
-          <MainContent />
-        </SidebarInset>
-      </div>
+      <Sidebar collapsible="icon" className="transition-all duration-300">
+        <SidebarNav />
+      </Sidebar>
+      <SidebarInset className="flex flex-col @container/main">
+        <Header />
+        <MainContent />
+      </SidebarInset>
     </SidebarProvider>
   );
 }

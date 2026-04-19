@@ -13,7 +13,7 @@ import {
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
 import { saveProject } from '@/lib/db';
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -137,10 +137,10 @@ export function EditorToolbar({ view, setView }: EditorToolbarProps) {
 
       <div className="flex items-center gap-1">
         <Button variant="ghost" size="icon" onClick={handleFullScreen}><Expand className="h-4 w-4" /></Button>
-        <div className="h-6 border-l mx-2"></div>
+        <div className="h-6 border-l mx-1"></div>
         <Button variant="ghost" size="icon" onClick={handleUndo} disabled={!canUndo}><Undo className="h-4 w-4" /></Button>
         <Button variant="ghost" size="icon" onClick={handleRedo} disabled={!canRedo}><Redo className="h-4 w-4" /></Button>
-        <div className="h-6 border-l mx-2"></div>
+        <div className="h-6 border-l mx-1"></div>
         <Button variant="ghost" size="icon" onClick={handleCopy}><Copy className="h-4 w-4" /></Button>
         <Button variant="ghost" size="icon" onClick={handleDownload}><Download className="h-4 w-4" /></Button>
         <Button size="sm" onClick={openSaveModal}><Save className="mr-2 h-4 w-4" /> Kaydet</Button>
