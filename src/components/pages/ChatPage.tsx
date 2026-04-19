@@ -108,18 +108,27 @@ export function ChatPage() {
     });
 
     peer.on('error', (err) => {
-        console.error('PeerJS error:', err);
-        if (err.type === 'peer-unavailable') {
-          toast({ title: "Kullanıcı Çevrimdışı", description: "Bu kullanıcıya şu anda ulaşılamıyor.", variant: 'destructive'});
-          setIsConnecting(false);
-        } else if (err.type === 'id-taken') {
-          toast({ title: 'Oturum Hatası', description: 'Kimliğiniz başka bir sekmede/tarayıcıda zaten kullanılıyor. 10 haneli yeni bir oturum kimliği oluşturuluyor...', variant: 'destructive' });
-          // The ID is taken, likely from a stale session in another tab. Re-initialize without an ID to get a new one.
-          initializePeer();
-        } else {
-          toast({ title: 'Bağlantı Hatası', description: `Bir hata oluştu: ${err.message}`, variant: 'destructive' });
-          setIsConnecting(false);
-        }
+      // These are network-related errors that are often transient.
+      // The 'disconnected' event handler will manage reconnection attempts.
+      if (err.type === 'network' || err.type === 'socket-error' || err.type === 'server-error') {
+          console.warn(`PeerJS network issue: ${err.type}. Reconnection will be attempted.`);
+          // No need to show a user-facing error toast here as the 'disconnected'
+          // handler will show a more appropriate "reconnecting..." message.
+          return;
+      }
+      
+      console.error('PeerJS error:', err);
+      if (err.type === 'peer-unavailable') {
+        toast({ title: "Kullanıcı Çevrimdışı", description: "Bu kullanıcıya şu anda ulaşılamıyor.", variant: 'destructive'});
+        setIsConnecting(false);
+      } else if (err.type === 'id-taken') {
+        toast({ title: 'Oturum Hatası', description: 'Kimliğiniz başka bir sekmede/tarayıcıda zaten kullanılıyor. 10 haneli yeni bir oturum kimliği oluşturuluyor...', variant: 'destructive' });
+        // The ID is taken, likely from a stale session in another tab. Re-initialize without an ID to get a new one.
+        initializePeer();
+      } else {
+        toast({ title: 'Bağlantı Hatası', description: `Bir hata oluştu: ${err.message}`, variant: 'destructive' });
+        setIsConnecting(false);
+      }
     });
 
     peer.on('disconnected', () => {
